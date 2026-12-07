@@ -1,7 +1,7 @@
 /* =====================================================================
    AKBAR – cart-store.js  (Tahap 6)
    Satu-satunya tempat yang mengelola keranjang. Dipakai oleh index.html
-   (katalog + detail), compare.html, dan cart.html.
+   (katalog + detail) dan cart.html.
 
    - Disimpan di LocalStorage, kunci "akbar:cart":
        [{ id, storage, color, dist, qty }]    (dist = id kategori distribusi)
@@ -14,7 +14,7 @@
    - Batas jumlah hanya dari data nyata: `stockQty` (angka bulat, opsional) di
      varian atau produk. Tanpa `stockQty`, jumlah tidak dibatasi.
    - Data rusak di LocalStorage dibersihkan/diabaikan dengan aman.
-   Urutan pemuatan: products.js -> compare-store.js -> cart-store.js -> app.js / cart.js
+   Urutan pemuatan: products.js -> cart-store.js -> app.js / cart.js
    ===================================================================== */
 (function () {
   "use strict";
@@ -38,10 +38,9 @@
   const productOf = id => HAS_DATA ? PRODUCTS.find(p => p.id === id) || null : null;
   const seriesName = p => { const s = (typeof SERIES !== "undefined" ? SERIES : []).find(x => x.id === p.series); return s ? s.name : "iPhone"; };
 
-  /* ---------- Notifikasi (memakai toast Tahap 5 bila ada) ---------- */
+  /* ---------- Notifikasi  ---------- */
   let toastTimer = null;
   function toast(msg, kind) {
-    if (window.AKBAR_COMPARE && typeof window.AKBAR_COMPARE.toast === "function") return window.AKBAR_COMPARE.toast(msg, kind);
     let el = $("#akbarToast");
     if (!el) {
       el = document.createElement("div");
