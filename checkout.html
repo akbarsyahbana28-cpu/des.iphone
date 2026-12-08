@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout – des.iphone</title>
+  <meta name="description" content="Checkout pesanan des.iphone lewat WhatsApp.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0b0b0d">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="des.iphone">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:title" content="Checkout – des.iphone">
+  <meta property="og:description" content="Checkout pesanan des.iphone lewat WhatsApp.">
+  <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css?v=22">
+</head>
+<body>
+  <noscript><p class="empty">Aktifkan JavaScript untuk menggunakan website des.iphone.</p></noscript>
+  <!-- Header, footer, dan isi halaman dirender oleh js/checkout.js dari js/products.js dan keranjang di LocalStorage (js/cart-store.js) -->
+
+  <div class="topbar" id="topbar" hidden></div>
+
+  <header class="header" id="header">
+    <div class="container header__inner">
+      <button class="icon-btn nav-toggle" id="navToggle" aria-label="Buka menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+
+      <a href="index.html" class="brand" aria-label="des.iphone beranda">
+        <span class="brand__logo"></span>
+        <span class="brand__name">des.iphone</span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Navigasi utama">
+        <a href="index.html#kategori">iPhone</a>
+        <a href="index.html#terbaru">Produk Terbaru</a>
+        <a href="index.html#katalog">Katalog</a>
+        <a href="index.html#promo">Promo</a>
+        <a href="index.html#layanan">Layanan</a>
+        <a href="index.html#kontak">Kontak</a>
+      </nav>
+
+      <div class="header__actions">
+        <a class="icon-btn" href="index.html#katalog" aria-label="Cari produk" title="Cari produk"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></a>
+        <a class="icon-btn" id="cartBtn" data-cart-link href="cart.html" aria-label="Keranjang" title="Keranjang"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8a3 3 0 016 0"/></svg><span class="badge" data-cart-count hidden>0</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="cart checkout">
+    <div class="container" id="checkoutRoot"></div>
+  </main>
+
+  <footer class="footer" id="kontak">
+    <div class="container footer__grid">
+      <div>
+        <div class="brand brand--footer"><span class="brand__logo"></span><span class="brand__name">des.iphone</span></div>
+        <p class="footer__about" id="footerAbout"></p>
+      </div>
+      <div><h3>Belanja</h3><a href="index.html#kategori">Seri iPhone</a><a href="index.html#terbaru">Produk Terbaru</a><a href="index.html#katalog">Katalog</a><a href="cart.html">Keranjang</a><a href="index.html#promo">Promo</a></div>
+      <div><h3>Layanan</h3><div id="footerServices"></div></div>
+      <div><h3>Kontak</h3><div id="footerContact"></div></div>
+    </div>
+    <div class="container footer__bottom">© <span id="year"></span> des.iphone. Semua hak dilindungi. iPhone adalah merek dagang Apple Inc.</div>
+  </footer>
+
+  <script src="js/products.js?v=15"></script>
+  <script src="js/cart-store.js?v=20"></script>
+  <script src="js/checkout.js?v=15"></script>
+<script>
+/* Ganti nama admin yang tampil */
+(function () {
+  function ganti(n) {
+    if (n.nodeType === 3) {
+      var t = n.nodeValue.replace(/Admin Aldo/g, "Admin 1").replace(/Admin Gobank/g, "Admin 2");
+      if (t !== n.nodeValue) n.nodeValue = t;
+    } else if (n.nodeName !== "SCRIPT") n.childNodes.forEach(ganti);
+  }
+  ganti(document.body);
+  new MutationObserver(function (list) {
+    list.forEach(function (m) {
+      if (m.type === "characterData") ganti(m.target);
+      else m.addedNodes.forEach(ganti);
+    });
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+})();
+</script>
+<script>
+/* Formulir konsultasi: hanya untuk tombol "Admin Konsultasi" di footer */
+(function () {
+  var NOMOR = "6285157445351"; // nomor WhatsApp Admin Konsultasi (format 62...)
+  var PENUTUP = "Terima kasih telah menghubungi des.iphone! Pastikan informasi yang kamu isi sudah sesuai. Tim kami siap membantu melalui WhatsApp.";
+  var YT = ["Ya", "Tidak"];
+  var FORM = {
+    "Konsultasi iPhone": [["Merk & Tipe"], ["Warna"], ["Region", ["Inter", "iBox"]], ["Storage (GB)"], ["Kelengkapan"], ["Riwayat Servis"], ["Battery Health (%)", "angka"], ["Garansi"], ["Kondisi Body"], ["Minus (jika ada)", "opsional"], ["Terdaftar Bea Cukai", YT]],
+    "Konsultasi Repair": [["Tipe iPhone"], ["Kendala"], ["Kerusakan"], ["Pernah diperbaiki sebelumnya?", YT]],
+    "Konsultasi COD": [["Lokasi"], ["Posisi Customer", ["Pembeli", "Penjual", "Konsultasi Repair"]], ["Metode", ["Diantar", "Dijemput", "COD"]]]
+  };
+  var box, lapis, asal;
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  }
+  function tombol(cls, text, aksi) {
+    var b = el("button", cls, text); b.type = "button"; b.onclick = aksi; return b;
+  }
+  function tutup() {
+    if (!lapis) return;
+    lapis.remove(); lapis = null; document.body.style.overflow = "";
+    if (asal) asal.focus();
+  }
+  function menu() {
+    box.textContent = "";
+    box.appendChild(el("h2", "", "Pilih Jenis Konsultasi"));
+    Object.keys(FORM).forEach(function (j) {
+      box.appendChild(tombol("konsul__opt", j, function () { formulir(j); }));
+    });
+    box.appendChild(tombol("konsul__close", "Batal", tutup));
+    box.querySelector("button").focus();
+  }
+  function formulir(jenis) {
+    box.textContent = "";
+    box.appendChild(el("h2", "", jenis));
+    var f = el("form", "konsul__form");
+    FORM[jenis].forEach(function (q, i) {
+      var w = el("div", "konsul__field"), t = q[1], label = el("label", "", q[0]);
+      w.appendChild(label);
+      if (Array.isArray(t)) {
+        var g = el("div", "konsul__radios");
+        t.forEach(function (o) {
+          var l = el("label", "konsul__radio"), r = el("input");
+          r.type = "radio"; r.name = "q" + i; r.value = o; r.required = true;
+          l.appendChild(r); l.appendChild(el("span", "", o)); g.appendChild(l);
+        });
+        w.appendChild(g);
+      } else {
+        var n = el("input");
+        n.type = t === "angka" ? "number" : "text";
+        if (t === "angka") { n.min = 0; n.max = 100; }
+        n.name = n.id = "q" + i; n.required = t !== "opsional";
+        label.htmlFor = n.id; w.appendChild(n);
+      }
+      f.appendChild(w);
+    });
+    f.appendChild(el("p", "konsul__thanks", PENUTUP));
+    var kirim = el("button", "konsul__send", "Kirim Konsultasi"); kirim.type = "submit";
+    f.appendChild(kirim);
+    f.onsubmit = function (e) {
+      e.preventDefault();
+      var data = new FormData(f);
+      var baris = FORM[jenis].map(function (q, i) {
+        return q[0] + ": " + (String(data.get("q" + i) || "").trim() || "-");
+      });
+      location.href = "https://wa.me/" + NOMOR + "?text=" + encodeURIComponent("Halo Admin des.iphone, saya ingin " + jenis + ".\n\n" + baris.join("\n"));
+    };
+    box.appendChild(f);
+    box.appendChild(tombol("konsul__back", "Kembali", menu));
+    box.appendChild(tombol("konsul__close", "Batal", tutup));
+    box.scrollTop = 0;
+  }
+  function buka(pemicu) {
+    tutup(); asal = pemicu;
+    lapis = el("div", "konsul"); box = el("div", "konsul__box");
+    box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "Formulir konsultasi");
+    lapis.appendChild(box); document.body.appendChild(lapis);
+    document.body.style.overflow = "hidden";
+    lapis.onclick = function (e) { if (e.target === lapis) tutup(); };
+    menu();
+  }
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") tutup(); });
+  // Tombol lain (termasuk Katalog) tidak disentuh
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("footer a, footer button");
+    if (b && /admin\s+konsultasi/i.test(b.textContent)) {
+      e.preventDefault(); e.stopImmediatePropagation(); buka(b);
+    }
+  }, true);
+  window.addEventListener("load", function () {
+    var kontak = document.getElementById("footerContact");
+    var ada = [].some.call(document.querySelectorAll("footer a, footer button"), function (x) { return /admin\s+konsultasi/i.test(x.textContent); });
+    if (!kontak || ada) return;
+    var a = el("a", "", "Admin Konsultasi"); a.href = "#";
+    kontak.parentNode.appendChild(a);
+  });
+})();
+</script>
+<script>
+/* Ikon TikTok dari pustaka Simple Icons; ikon lama tetap dipakai bila gagal dimuat */
+window.addEventListener("load", function () {
+  var lama = document.querySelector(".social__btn--tt svg");
+  if (!lama) return;
+  var img = new Image();
+  img.alt = "";
+  img.style.cssText = "width:22px;height:22px;filter:invert(1)";
+  img.onload = function () { lama.replaceWith(img); };
+  img.src = "https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/tiktok.svg";
+});
+</script>
+</body>
+</html>
